@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manutenção de Usuários - Sistema Acadêmico</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .navbar { box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card { border: none; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .table-hover tbody tr:hover { background-color: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-mortarboard-fill text-primary me-2"></i>Sistema Acadêmico
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html"><i class="bi bi-speedometer2 me-1"></i>Painel Geral</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="usuario.html"><i class="bi bi-people-fill me-1"></i>Usuários</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="professor.html"><i class="bi bi-person-badge-fill me-1"></i>Professores</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="turma.html"><i class="bi bi-collection-fill me-1"></i>Turmas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="leciona.html"><i class="bi bi-journal-check me-1"></i>Leciona</a>
+          </li>
+          <!-- Seletor de Banco de Dados -->
+          <li class="nav-item ms-lg-3 my-2 my-lg-0">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-light active" id="btnDbPostgres" onclick="setDatabase('postgres')">
+                <i class="bi bi-database me-1"></i>PostgreSQL
+              </button>
+              <button type="button" class="btn btn-outline-light" id="btnDbMongo" onclick="setDatabase('mongo')">
+                <i class="bi bi-diagram-3 me-1"></i>MongoDB
+              </button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+      <div>
+        <h2 class="fw-bold mb-1">
+          <i class="bi bi-people-fill text-primary me-2"></i>Manutenção de Usuários
+          <span class="badge bg-primary fs-6 ms-2 align-middle" id="dbIndicatorBadge"><i class="bi bi-database me-1"></i>PostgreSQL</span>
+        </h2>
+        <p class="text-muted mb-0">Gerencie o cadastro de usuários, credenciais de acesso e dados de contato.</p>
+      </div>
+      <div>
+        <button class="btn btn-primary btn-lg shadow-sm" onclick="openCreateModal()">
+          <i class="bi bi-plus-circle me-1"></i> Novo Usuário
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtros e Estatísticas -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-6 col-lg-8">
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              <input type="text" id="searchInput" class="form-control" placeholder="Buscar por Nome, CPF, Login ou E-mail..." oninput="filterTable()">
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4 text-md-end">
+            <span class="badge bg-primary fs-6 px-3 py-2" id="totalBadge">0 Usuários</span>
+            <button class="btn btn-outline-secondary ms-2" onclick="loadUsuarios()" title="Recarregar">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabela de Dados -->
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="usuariosTable">
+          <thead class="table-light">
+            <tr>
+              <th>CPF</th>
+              <th>Nome</th>
+              <th>Data Nascimento</th>
+              <th>E-mails</th>
+              <th>Telefones</th>
+              <th>Login</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="usuariosTableBody">
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                Carregando usuários...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Cadastro / Edição -->
+  <div class="modal fade" id="usuarioModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="modalTitle">Novo Usuário</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <form id="usuarioForm" onsubmit="saveUsuario(event)">
+          <div class="modal-body">
+            <input type="hidden" id="isEditMode" value="false">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="cpf" class="form-label fw-semibold">CPF <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="cpf" required maxlength="13" placeholder="Ex: 11111111100">
+                <div class="form-text">Apenas números (até 13 dígitos).</div>
+              </div>
+              <div class="col-md-6">
+                <label for="nome" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="nome" required maxlength="100" placeholder="Ex: Maria Oliveira">
+              </div>
+              <div class="col-md-6">
+                <label for="dataNascimento" class="form-label fw-semibold">Data de Nascimento</label>
+                <input type="date" class="form-control" id="dataNascimento">
+              </div>
+              <div class="col-md-6">
+                <label for="login" class="form-label fw-semibold">Login</label>
+                <input type="text" class="form-control" id="login" maxlength="45" placeholder="Ex: maria.oliveira">
+              </div>
+              <div class="col-md-6">
+                <label for="senha" class="form-label fw-semibold">Senha</label>
+                <input type="password" class="form-control" id="senha" maxlength="32" placeholder="Digite a senha">
+              </div>
+              <div class="col-md-6">
+                <label for="email" class="form-label fw-semibold">E-mail(s)</label>
+                <input type="text" class="form-control" id="email" placeholder="Ex: email1@usp.br, email2@gmail.com">
+                <div class="form-text">Separe múltiplos e-mails por vírgula.</div>
+              </div>
+              <div class="col-12">
+                <label for="telefone" class="form-label fw-semibold">Telefone(s)</label>
+                <input type="text" class="form-control" id="telefone" placeholder="Ex: 9999-8888, 8888-9999">
+                <div class="form-text">Separe múltiplos telefones por vírgula.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">
+              <i class="bi bi-check-circle me-1"></i> Salvar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.all.min.js"></script>
+  <script>
+    let currentDb = localStorage.getItem('selectedDb') || 'postgres';
+    let usuarios = [];
+    const modalElement = document.getElementById('usuarioModal');
+    const modal = new bootstrap.Modal(modalElement);
+
+    function updateDbUI() {
+      const isMongo = currentDb === 'mongo';
+      document.getElementById('btnDbPostgres').classList.toggle('active', !isMongo);
+      document.getElementById('btnDbMongo').classList.toggle('active', isMongo);
+      
+      const badge = document.getElementById('dbIndicatorBadge');
+      if (isMongo) {
+        badge.className = 'badge bg-success fs-6 ms-2 align-middle';
+        badge.innerHTML = '<i class="bi bi-diagram-3 me-1"></i>MongoDB';
+      } else {
+        badge.className = 'badge bg-primary fs-6 ms-2 align-middle';
+        badge.innerHTML = '<i class="bi bi-database me-1"></i>PostgreSQL';
+      }
+    }
+
+    function setDatabase(db) {
+      currentDb = db;
+      localStorage.setItem('selectedDb', db);
+      updateDbUI();
+      loadUsuarios();
+    }
+
+    async function loadUsuarios() {
+      try {
+        const res = await fetch(`/usuario?db=${currentDb}`);
+        if (!res.ok) throw new Error('Falha ao buscar usuários no ' + currentDb);
+        usuarios = await res.json();
+        renderTable(usuarios);
+      } catch (err) {
+        Swal.fire('Aviso', 'Erro ao carregar usuários (' + currentDb + '): ' + err.message, 'warning');
+        document.getElementById('usuariosTableBody').innerHTML = `
+          <tr><td colspan="7" class="text-center text-danger py-4">Erro ao carregar dados do ${currentDb}. Verifique a conexão com o banco.</td></tr>
+        `;
+      }
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('usuariosTableBody');
+      document.getElementById('totalBadge').textContent = `${data.length} Usuário(s) [${currentDb.toUpperCase()}]`;
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">Nenhum usuário cadastrado no ${currentDb.toUpperCase()}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(u => {
+        const emails = Array.isArray(u.email) ? u.email.map(e => `<span class="badge bg-light text-dark border me-1">${e}</span>`).join('') : '<span class="text-muted">-</span>';
+        const telefones = Array.isArray(u.telefone) ? u.telefone.map(t => `<span class="badge bg-light text-dark border me-1">${t}</span>`).join('') : '<span class="text-muted">-</span>';
+        const dataNasc = u.dataNascimento ? new Date(u.dataNascimento).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '<span class="text-muted">-</span>';
+
+        return `
+          <tr>
+            <td class="fw-semibold text-primary">${u.cpf}</td>
+            <td class="fw-bold">${u.nome}</td>
+            <td>${dataNasc}</td>
+            <td>${emails}</td>
+            <td>${telefones}</td>
+            <td>${u.login || '<span class="text-muted">-</span>'}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditModal('${u.cpf}')" title="Editar">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteUsuario('${u.cpf}', '${u.nome}')" title="Excluir">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTable() {
+      const term = document.getElementById('searchInput').value.toLowerCase().trim();
+      if (!term) {
+        renderTable(usuarios);
+        return;
+      }
+      const filtered = usuarios.filter(u => {
+        const cpf = (u.cpf || '').toLowerCase();
+        const nome = (u.nome || '').toLowerCase();
+        const login = (u.login || '').toLowerCase();
+        const emails = Array.isArray(u.email) ? u.email.join(' ').toLowerCase() : '';
+        return cpf.includes(term) || nome.includes(term) || login.includes(term) || emails.includes(term);
+      });
+      renderTable(filtered);
+    }
+
+    function openCreateModal() {
+      document.getElementById('isEditMode').value = 'false';
+      document.getElementById('modalTitle').textContent = `Novo Usuário (${currentDb.toUpperCase()})`;
+      document.getElementById('usuarioForm').reset();
+      document.getElementById('cpf').disabled = false;
+      modal.show();
+    }
+
+    function openEditModal(cpf) {
+      const u = usuarios.find(x => x.cpf === cpf);
+      if (!u) return;
+
+      document.getElementById('isEditMode').value = 'true';
+      document.getElementById('modalTitle').textContent = `Editar Usuário [${currentDb.toUpperCase()}]: ${u.nome}`;
+      document.getElementById('cpf').value = u.cpf;
+      document.getElementById('cpf').disabled = true;
+      document.getElementById('nome').value = u.nome || '';
+      document.getElementById('dataNascimento').value = u.dataNascimento ? u.dataNascimento.substring(0, 10) : '';
+      document.getElementById('login').value = u.login || '';
+      document.getElementById('senha').value = u.senha || '';
+      document.getElementById('email').value = Array.isArray(u.email) ? u.email.join(', ') : '';
+      document.getElementById('telefone').value = Array.isArray(u.telefone) ? u.telefone.join(', ') : '';
+
+      modal.show();
+    }
+
+    async function saveUsuario(event) {
+      event.preventDefault();
+      const isEdit = document.getElementById('isEditMode').value === 'true';
+      const cpf = document.getElementById('cpf').value.trim();
+      const nome = document.getElementById('nome').value.trim();
+      const dataNascimento = document.getElementById('dataNascimento').value || null;
+      const login = document.getElementById('login').value.trim() || null;
+      const senha = document.getElementById('senha').value || null;
+      const emailRaw = document.getElementById('email').value.trim();
+      const telefoneRaw = document.getElementById('telefone').value.trim();
+
+      const email = emailRaw ? emailRaw.split(',').map(s => s.trim()).filter(Boolean) : null;
+      const telefone = telefoneRaw ? telefoneRaw.split(',').map(s => s.trim()).filter(Boolean) : null;
+
+      const payload = { nome, dataNascimento, login, senha, email, telefone };
+
+      try {
+        let res;
+        if (isEdit) {
+          res = await fetch(`/usuario/${cpf}?db=${currentDb}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          payload.cpf = cpf;
+          res = await fetch(`/usuario?db=${currentDb}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || 'Erro ao processar solicitação');
+        }
+
+        modal.hide();
+        Swal.fire({
+          icon: 'success',
+          title: isEdit ? 'Usuário atualizado com sucesso!' : 'Usuário criado com sucesso!',
+          text: `Salvo no ${currentDb.toUpperCase()}`,
+          timer: 1800,
+          showConfirmButton: false
+        });
+        loadUsuarios();
+      } catch (err) {
+        Swal.fire('Erro', err.message, 'error');
+      }
+    }
+
+    async function deleteUsuario(cpf, nome) {
+      const confirm = await Swal.fire({
+        title: `Excluir Usuário no ${currentDb.toUpperCase()}?`,
+        text: `Deseja realmente excluir "${nome}" (CPF: ${cpf})? Esta ação não pode ser desfeita.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="bi bi-trash"></i> Sim, Excluir',
+        cancelButtonText: 'Cancelar'
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      try {
+        const res = await fetch(`/usuario/${cpf}?db=${currentDb}`, { method: 'DELETE' });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || 'Erro ao excluir usuário');
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Usuário excluído com sucesso!',
+          timer: 1600,
+          showConfirmButton: false
+        });
+        loadUsuarios();
+      } catch (err) {
+        Swal.fire('Erro ao excluir', err.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDbUI();
+      loadUsuarios();
+    });
+  </script>
+</body>
+</html>
