@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Manutenção - Sistema Acadêmico</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f1f5f9;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .navbar {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-card {
+      border: none;
+      border-radius: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      font-size: 1.6rem;
+    }
+
+    .nav-pills .nav-link {
+      font-weight: 600;
+      border-radius: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      color: #475569;
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: #0d6efd;
+      color: #fff;
+    }
+
+    .text-purple {
+      color: #6f42c1;
+    }
+
+    .bg-purple-subtle {
+      background-color: #f3ecff;
+    }
+
+    .btn-outline-purple {
+      color: #6f42c1;
+      border-color: #6f42c1;
+    }
+
+    .btn-outline-purple:hover {
+      color: #fff;
+      background-color: #6f42c1;
+      border-color: #6f42c1;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">
+        <i class="bi bi-mortarboard-fill text-primary me-2"></i>Sistema Acadêmico
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link active" href="index.html"><i class="bi bi-speedometer2 me-1"></i>Painel</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="usuario.html"><i class="bi bi-people-fill me-1"></i>Usuários</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="professor.html"><i class="bi bi-person-badge-fill me-1"></i>Professores</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="estudante.html"><i class="bi bi-backpack-fill me-1"></i>Estudantes</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="curso.html"><i class="bi bi-book-fill me-1"></i>Cursos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="vinculo.html"><i class="bi bi-link-45deg me-1"></i>Vínculos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="turma.html"><i class="bi bi-collection-fill me-1"></i>Turmas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="leciona.html"><i class="bi bi-journal-check me-1"></i>Leciona</a>
+          </li>
+          <!-- Seletor de Banco de Dados -->
+          <li class="nav-item ms-lg-3 my-2 my-lg-0">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-light active" id="btnDbPostgres"
+                onclick="setDatabase('postgres')">
+                <i class="bi bi-database me-1"></i>PostgreSQL
+              </button>
+              <button type="button" class="btn btn-outline-light" id="btnDbMongo" onclick="setDatabase('mongo')">
+                <i class="bi bi-diagram-3 me-1"></i>MongoDB
+              </button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="bg-white border-bottom py-4 mb-4">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h1 class="h3 fw-bold mb-1">Portal de Manutenção de Dados</h1>
+          <p class="text-muted mb-0">Interface de administração e controle das tabelas de <strong>Usuário</strong>,
+            <strong>Professor</strong>, <strong>Estudante</strong>, <strong>Curso</strong>, <strong>Vínculo</strong>,
+            <strong>Turma</strong> e <strong>Leciona</strong>.
+          </p>
+        </div>
+        <div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6"
+            id="dbIndicatorBadge">
+            <i class="bi bi-database-check me-1"></i> PostgreSQL Conectado
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Container Principal -->
+  <main class="container mb-5">
+    <!-- Cards de Estatísticas e Acesso Rápido -->
+    <div class="row g-4 mb-4">
+      <!-- Card Usuários -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-primary-subtle text-primary">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <span class="badge bg-primary-subtle text-primary fw-bold">Tabela Usuario</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countUsuario">-</h3>
+          <p class="text-muted small mb-3">Usuários cadastrados</p>
+          <a href="usuario.html" class="btn btn-sm btn-outline-primary w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Professores -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-success-subtle text-success">
+              <i class="bi bi-person-badge-fill"></i>
+            </div>
+            <span class="badge bg-success-subtle text-success fw-bold">Tabela Professor</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countProfessor">-</h3>
+          <p class="text-muted small mb-3">Docentes ativos</p>
+          <a href="professor.html" class="btn btn-sm btn-outline-success w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Estudantes -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-info-subtle text-info-emphasis">
+              <i class="bi bi-backpack-fill"></i>
+            </div>
+            <span class="badge bg-info-subtle text-info-emphasis fw-bold">Tabela Estudante</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countEstudante">-</h3>
+          <p class="text-muted small mb-3">Discentes cadastrados</p>
+          <a href="estudante.html" class="btn btn-sm btn-outline-info text-dark w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Cursos -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-purple-subtle text-purple">
+              <i class="bi bi-book-fill"></i>
+            </div>
+            <span class="badge bg-purple-subtle text-purple fw-bold">Tabela Curso</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countCurso">-</h3>
+          <p class="text-muted small mb-3">Cursos ofertados</p>
+          <a href="curso.html" class="btn btn-sm btn-outline-purple w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Vínculos -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-danger-subtle text-danger">
+              <i class="bi bi-link-45deg"></i>
+            </div>
+            <span class="badge bg-danger-subtle text-danger fw-bold">Tabela Vinculo</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countVinculo">-</h3>
+          <p class="text-muted small mb-3">Vínculos estudante-curso</p>
+          <a href="vinculo.html" class="btn btn-sm btn-outline-danger w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Turmas -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-warning-subtle text-warning-emphasis">
+              <i class="bi bi-collection-fill"></i>
+            </div>
+            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">Tabela Turma</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countTurma">-</h3>
+          <p class="text-muted small mb-3">Turmas ofertadas</p>
+          <a href="turma.html" class="btn btn-sm btn-outline-warning text-dark w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card Leciona -->
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="card stat-card bg-white p-3 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="icon-box bg-secondary-subtle text-secondary-emphasis">
+              <i class="bi bi-journal-check"></i>
+            </div>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis fw-bold">Tabela Leciona</span>
+          </div>
+          <h3 class="fw-bold mb-1" id="countLeciona">-</h3>
+          <p class="text-muted small mb-3">Vínculos de docência</p>
+          <a href="leciona.html" class="btn btn-sm btn-outline-secondary w-100 mt-auto">
+            Acessar Manutenção <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guia Rápido dos Módulos -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Sobre as Páginas de Manutenção</h4>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-primary"><i class="bi bi-people me-2"></i>1. Usuários (<code>usuario</code>)</h5>
+              <p class="text-muted mb-2">Permite a inclusão, consulta, alteração e exclusão de usuários na base
+                acadêmica, com suporte a múltiplos e-mails e telefones.</p>
+              <a href="usuario.html" class="fw-semibold text-decoration-none">Abrir página de Usuários &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-success"><i class="bi bi-person-badge me-2"></i>2. Professores
+                (<code>professor</code>)</h5>
+              <p class="text-muted mb-2">Gerencie dados funcionais dos docentes: matrícula, vínculo com usuário (CPF),
+                departamento de lotação, titulação, regime de trabalho e salário.</p>
+              <a href="professor.html" class="fw-semibold text-decoration-none">Abrir página de Professores &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-info-emphasis"><i class="bi bi-backpack me-2"></i>3. Estudantes
+                (<code>estudante</code>)</h5>
+              <p class="text-muted mb-2">Controle os discentes cadastrados com matrícula, vínculo com usuário (CPF),
+                data de ingresso, CRA e situação acadêmica.</p>
+              <a href="estudante.html" class="fw-semibold text-decoration-none">Abrir página de Estudantes &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-purple"><i class="bi bi-book me-2"></i>4. Cursos (<code>curso</code>)</h5>
+              <p class="text-muted mb-2">Administre os cursos ofertados, código, departamento responsável, grau/nível,
+                turno e carga horária total.</p>
+              <a href="curso.html" class="fw-semibold text-decoration-none">Abrir página de Cursos &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-danger"><i class="bi bi-link-45deg me-2"></i>5. Vínculos (<code>vinculo</code>)
+              </h5>
+              <p class="text-muted mb-2">Associe estudantes aos seus respectivos cursos, registrando datas de início,
+                término e status do vínculo acadêmico.</p>
+              <a href="vinculo.html" class="fw-semibold text-decoration-none">Abrir página de Vínculos &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-warning-emphasis"><i class="bi bi-collection me-2"></i>6. Turmas
+                (<code>turma</code>)</h5>
+              <p class="text-muted mb-2">Controle das turmas ofertadas por disciplina com identificação de número da
+                turma, ano e semestre letivo.</p>
+              <a href="turma.html" class="fw-semibold text-decoration-none">Abrir página de Turmas &rarr;</a>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <h5 class="fw-bold text-secondary-emphasis"><i class="bi bi-journal-check me-2"></i>7. Docência
+                (<code>leciona</code>)</h5>
+              <p class="text-muted mb-2">Tabela associativa com chave primária composta (<code>idTurma</code> +
+                <code>matProfessor</code>) que atribui formalmente quais professores ministram quais turmas.
+              </p>
+              <a href="leciona.html" class="fw-semibold text-decoration-none">Abrir página de Leciona &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-top py-4 text-center text-muted">
+    <div class="container">
+      <small>Sistema de Controle Acadêmico &bull; NestJS + PostgreSQL / MongoDB</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let currentDb = localStorage.getItem('selectedDb') || 'postgres';
+
+    function updateDbUI() {
+      const isMongo = currentDb === 'mongo';
+      document.getElementById('btnDbPostgres').classList.toggle('active', !isMongo);
+      document.getElementById('btnDbMongo').classList.toggle('active', isMongo);
+
+      const badge = document.getElementById('dbIndicatorBadge');
+      if (isMongo) {
+        badge.className = 'badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6';
+        badge.innerHTML = '<i class="bi bi-diagram-3 me-1"></i> MongoDB Selecionado';
+      } else {
+        badge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6';
+        badge.innerHTML = '<i class="bi bi-database-check me-1"></i> PostgreSQL Selecionado';
+      }
+    }
+
+    function setDatabase(db) {
+      currentDb = db;
+      localStorage.setItem('selectedDb', db);
+      updateDbUI();
+      loadStats();
+    }
+
+    async function loadStats() {
+      const endpoints = [
+        { id: 'countUsuario', url: `/usuario?db=${currentDb}` },
+        { id: 'countProfessor', url: `/professor?db=${currentDb}` },
+        { id: 'countEstudante', url: `/estudante?db=${currentDb}` },
+        { id: 'countCurso', url: `/curso?db=${currentDb}` },
+        { id: 'countVinculo', url: `/vinculo?db=${currentDb}` },
+        { id: 'countTurma', url: `/turma?db=${currentDb}` },
+        { id: 'countLeciona', url: `/leciona?db=${currentDb}` }
+      ];
+
+      endpoints.forEach(ep => document.getElementById(ep.id).textContent = '...');
+
+      const results = await Promise.allSettled(
+        endpoints.map(async ep => {
+          const res = await fetch(ep.url);
+          if (!res.ok) return '-';
+          const data = await res.json();
+          return Array.isArray(data) ? data.length : '-';
+        })
+      );
+
+      results.forEach((result, idx) => {
+        const el = document.getElementById(endpoints[idx].id);
+        el.textContent = result.status === 'fulfilled' ? result.value : '-';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDbUI();
+      loadStats();
+    });
+  </script>
+</body>
+
+</html>
